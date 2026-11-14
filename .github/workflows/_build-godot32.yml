@@ -41,9 +41,7 @@ jobs:
             lib32-brotli
             lib32-freetype2
             lib32-libglvnd
-            lib32-libtheora
             lib32-libvorbis
-            lib32-libwebp
             lib32-libxcursor
             lib32-libxi
             lib32-libxinerama
@@ -82,6 +80,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           AUR_DEPS=(
             lib32-miniupnpc
+            lib32-libtheora
+            lib32-libwebp
             lib32-libsquish
             lib32-graphite
             lib32-jsoncpp
