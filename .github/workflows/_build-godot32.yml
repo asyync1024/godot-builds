@@ -52,6 +52,8 @@ jobs:
             lib32-glib2
             pulse-native-provider
             libsquish
+            libwebp
+            libtheora
             graphite
             openxr
             miniupnpc
