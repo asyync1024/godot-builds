@@ -66,6 +66,7 @@ jobs:
             meson
             lib32-vulkan-icd-loader
             vulkan-headers
+            spirv-headers
           )
           EXTRA_PKGS=""
           ${{ inputs.use_llvm }} && EXTRA_PKGS="clang lld"
