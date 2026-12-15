@@ -55,7 +55,6 @@ jobs:
             libwebp
             libtheora
             graphite
-            openxr
             miniupnpc
             cmake
             meson
@@ -87,7 +86,6 @@ jobs:
             lib32-libsquish
             lib32-graphite
             lib32-jsoncpp
-            lib32-openxr
           )
           for pkg in "${AUR_DEPS[@]}"; do
             su - builder -c "cd $GITHUB_WORKSPACE &&
