@@ -41,21 +41,27 @@ jobs:
             lib32-brotli
             lib32-freetype2
             lib32-libglvnd
+            lib32-harfbuzz
+            lib32-harfbuzz-icu
+            lib32-icu
+            lib32-libjpeg-turbo
             lib32-libvorbis
             lib32-libxcursor
             lib32-libxi
             lib32-libxinerama
             lib32-libxrandr
             lib32-pcre2
+            lib32-sdl3
             lib32-alsa-lib
             lib32-pulseaudio
             lib32-glib2
             pulse-native-provider
-            libsquish
             libwebp
             libtheora
+            glslang
             graphite
             miniupnpc
+            wslay
             cmake
             meson
             lib32-vulkan-icd-loader
@@ -80,12 +86,13 @@ jobs:
         run: |
           cd "$GITHUB_WORKSPACE"
           AUR_DEPS=(
+            lib32-glslang
             lib32-miniupnpc
             lib32-libtheora
             lib32-libwebp
-            lib32-libsquish
             lib32-graphite
             lib32-jsoncpp
+            lib32-libwslay
           )
           for pkg in "${AUR_DEPS[@]}"; do
             su - builder -c "cd $GITHUB_WORKSPACE &&
