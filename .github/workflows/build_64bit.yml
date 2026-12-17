@@ -1,0 +1,113 @@
+name: Build Godot 64bit
+on:
+  workflow_call:
+    inputs:
+      artifact_name:
+        type: string
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Enable multilib and refresh mirrors
+        run: |
+          set -euxo pipefail
+          if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
+            cat >> /etc/pacman.conf <<'EOF'
+          [multilib]
+          Include = /etc/pacman.d/mirrorlist
+          EOF
+          fi
+          pacman-key --init || true
+          pacman-key --populate archlinux || true
+          pacman -Syu --noconfirm
+
+      - name: Install build & runtime dependencies
+        run: |
+          set -euxo pipefail
+          PKG=(
+          brotli
+          ca-certificates
+          embree
+          freetype2
+          glslang
+          graphite
+          harfbuzz
+          harfbuzz-icu
+          icu
+          libglvnd
+          libjpeg-turbo
+          libspeechd
+          libtheora
+          libvorbis
+          libwebp
+          libwslay
+          libxcursor
+          libxi
+          libxinerama
+          libxrandr
+          mbedtls3
+          miniupnpc
+          pcre2
+          recastnavigation
+          sdl3
+          )
+
+          MAKEDEPS=(
+          alsa-lib
+          git
+          pulse-native-provider
+          scons
+          setconf
+          yasm
+          )
+          
+          pacman -S --noconfirm --needed base-devel "${MAKEDEPS[@]}" "${PKG[@]}"
+        
+      - name: Configure makepkg
+        run: |
+          sed -i 's/^COMPRESSZST.*/COMPRESSZST=(zstd -c -T0 --auto-threads=logical -)/' /etc/makepkg.conf
+          sed -i '/^OPTIONS=.*/ s/debug/!debug/' /etc/makepkg.conf
+
+      - name: Create build user and set permissions
+        run: |
+          set -euxo pipefail
+          useradd -m builder || true
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+
+      - name: Build package
+        run: |
+          set -euxo pipefail
+          sed -i 's/^COMPRESSZST.*/COMPRESSZST=(zstd -c -19 -T0 --auto-threads=logical -)/' /etc/makepkg.conf
+
+          cat > "$GITHUB_WORKSPACE/patch_commands.sh" <<'SCRIPT'
+          #!/bin/bash
+          set -euxo pipefail
+          cd "$GITHUB_WORKSPACE"
+          git clone 'https://gitlab.archlinux.org/archlinux/packaging/packages/godot.git'
+          cd godot
+
+          makepkg --noconfirm
+          SCRIPT
+
+          chmod +x "$GITHUB_WORKSPACE/patch_commands.sh"
+          su builder -c "$GITHUB_WORKSPACE/patch_commands.sh"
+
+      - name: Rename package with variant name
+        run: |
+          FILE=$(ls "$GITHUB_WORKSPACE"/godot/*.pkg.tar.zst | head -1)
+          DIR=$(dirname "$FILE")
+          VARIANT=$(echo "${{ inputs.artifact_name }}" | sed 's/^godot-//')
+          NEWNAME=$(basename "$FILE" | sed "s/^godot-/godot-${VARIANT}-/")
+          mv "$FILE" "$DIR/$NEWNAME"
+
+      - name: Upload built package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: "${{ github.workspace }}/godot/*.pkg.tar.zst"
