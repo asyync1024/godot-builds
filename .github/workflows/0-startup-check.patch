@@ -1,0 +1,12 @@
+diff -Npur a/platform/linuxbsd/godot_linuxbsd.cpp b/platform/linuxbsd/godot_linuxbsd.cpp
+--- a/platform/linuxbsd/godot_linuxbsd.cpp	2026-12-17 12:58:19.507464927 +0530
++++ b/platform/linuxbsd/godot_linuxbsd.cpp	2026-12-17 13:00:06.007453990 +0530
+@@ -68,7 +68,7 @@ extern "C" const char *pck_section_dummy
+ #endif
+ 
+ int main(int argc, char *argv[]) {
+-#if defined(__x86_64) || defined(__x86_64__)
++#if 0 && (defined(__x86_64) || defined(__x86_64__))
+ 	int cpuinfo[4];
+ 	__cpuid(cpuinfo, 0x01);
+ 
