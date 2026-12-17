@@ -92,6 +92,8 @@ jobs:
           git clone 'https://gitlab.archlinux.org/archlinux/packaging/packages/godot.git'
           cd godot
 
+          # TODO: Add patch support
+
           makepkg --noconfirm
           SCRIPT
 
